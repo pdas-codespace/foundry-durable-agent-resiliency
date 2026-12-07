@@ -1,0 +1,137 @@
+<!doctype html>
+<!--
+THESIS: Compute changes regions; a credit review does not start over.
+OWN-WORLD: A sea-glass field manual with deep teal ink, ruled checkpoints and connected lanes.
+STORY: Follow one synthetic memo from a regional worker to the state that survives it.
+FIRST VIEWPORT: A large editorial title and the two-region wiring diagram share the opening;
+the first drill is one anchor away.
+FORM: Single-page reading guide with a native diagram, selected directly for this focused brief.
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The review that keeps going | Foundry failover field guide</title>
+  <style>
+    :root { color-scheme: light; --paper:#f3f8f4; --ink:#102d2b; --muted:#365853;
+      --accent:#006158; --line:#8aada4; --wash:#dceee5; --deep:#123e38;
+      font: 100%/1.65 "Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--paper); }
+    * { box-sizing:border-box; }
+    body { margin:0; }
+    a { color:var(--accent); text-underline-offset:.22em; }
+    a:focus-visible { outline:3px solid currentColor; outline-offset:.25rem; }
+    .wrap { width:min(100% - 2.5rem, 72rem); margin-inline:auto; }
+    header { border-bottom:1px solid var(--line); }
+    nav { display:flex; gap:.5rem 1.35rem; flex-wrap:wrap; padding-block:.85rem; font-size:.92rem; }
+    nav a:first-child { margin-right:auto; color:var(--ink); font-weight:700; }
+    h1,h2,h3,p { margin:0; }
+    h1 { font-size:clamp(2.65rem, 6.7vw, 5.8rem); letter-spacing:-.04em; line-height:.96;
+      max-width:11ch; text-wrap:balance; font-weight:735; }
+    h2 { font-size:clamp(1.75rem,3.5vw,2.8rem); letter-spacing:-.035em; line-height:1.14; }
+    h3 { font-size:1.12rem; line-height:1.3; }
+    p { max-width:69ch; }
+    p + p, h2 + p, h3 + p { margin-top:.6rem; }
+    .opening { padding-block:clamp(2.7rem,8vw,6.5rem); display:grid;
+      gap:clamp(2rem,5vw,4.4rem); grid-template-columns:1fr 1.1fr; align-items:center; }
+    .deck { margin-block:1.45rem 1.25rem; font-size:clamp(1.06rem,2vw,1.3rem); color:var(--muted); }
+    .diagram { margin:0; border:1px solid var(--line); background:var(--wash); padding:clamp(.65rem,2vw,1.35rem); }
+    .route { text-align:center; background:var(--deep); color:#f7fff9; padding:.55rem .3rem; font-weight:650; }
+    .rails { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.45rem,2vw,1rem); }
+    .lane { min-width:0; text-align:center; }
+    .arrow { display:block; line-height:1.35; color:var(--accent); font-weight:700; }
+    .box { border:1px solid var(--line); background:var(--paper); padding:.5rem .3rem; }
+    .box strong, .box span { display:block; }
+    .box span, figcaption { font-size:.86rem; color:var(--muted); }
+    .shared { margin-top:.65rem; border-top:1px solid var(--line); padding-top:.65rem; }
+    figcaption { margin-top:.7rem; }
+    .chapters { width:min(100% - 2.5rem,56rem); margin-inline:auto; }
+    section { border-top:1px solid var(--line); padding-block:clamp(1.8rem,5vw,3.5rem); }
+    .ledger { list-style:none; padding:0; margin:1rem 0 0; }
+    .ledger li { display:grid; grid-template-columns:minmax(4.2rem, .2fr) 1fr; gap:.75rem;
+      padding:.7rem 0; border-top:1px solid var(--line); }
+    .ledger b { color:var(--accent); }
+    code, pre { font-family:Consolas, "Courier New", monospace; }
+    :not(pre)>code { background:var(--wash); padding:.08em .22em; overflow-wrap:anywhere; }
+    pre { font-size:.88rem; background:var(--deep); color:#f7fff9; padding:1rem;
+      overflow:auto; margin:1rem 0; line-height:1.6; }
+    .note { padding:1rem; background:var(--wash); margin-top:1rem; }
+    footer { padding-block:1rem 2.5rem; color:var(--muted); border-top:1px solid var(--line); }
+    @media(max-width:48rem) { .opening { grid-template-columns:1fr; } }
+    @media(max-width:26rem) { .wrap,.chapters { width:calc(100% - 1.5rem); }
+      nav a:first-child { flex-basis:100%; } }
+    @media print { :root { background:#fff; color:#000; } nav { display:none; }
+      pre,.route { background:#fff; color:#000; border:1px solid currentColor; white-space:pre-wrap; }
+      figure,pre { break-inside:avoid; } }
+  </style>
+</head>
+<body id="top">
+  <header><nav class="wrap" aria-label="In this guide">
+    <a href="#top">Durable credit review</a><a href="#checkpoints">Checkpoints</a>
+    <a href="#drill">Run the drill</a><a href="#azure">Azure handoff</a>
+  </nav></header>
+  <main>
+    <div class="wrap opening">
+      <div>
+        <h1>The review that keeps going</h1>
+        <p class="deck">A field guide to moving a synthetic credit review between two Microsoft Foundry regions without refiling the memos it already wrote.</p>
+        <a href="#drill"><strong>Try the credential-free failover &darr;</strong></a>
+      </div>
+      <figure class="diagram" aria-labelledby="wiring">
+        <div class="route">Clients &middot; Front Door routes to the enabled origin</div>
+        <div class="rails">
+          <div class="lane">
+            <span class="arrow" aria-hidden="true">&darr;</span>
+            <div class="box"><strong>Region A</strong><span>API and worker</span></div>
+            <span class="arrow" aria-hidden="true">&darr;</span>
+            <div class="box"><strong>Foundry A</strong><span>Model, toolbox, Search A</span></div>
+          </div>
+          <div class="lane">
+            <span class="arrow" aria-hidden="true">&darr;</span>
+            <div class="box"><strong>Region B</strong><span>API and worker</span></div>
+            <span class="arrow" aria-hidden="true">&darr;</span>
+            <div class="box"><strong>Foundry B</strong><span>Model, toolbox, Search B</span></div>
+          </div>
+        </div>
+        <div class="shared">
+          <div class="box"><strong>DTS A &harr; DTS B</strong><span>Replicated workflow history and durable agent sessions</span></div>
+          <div class="box"><strong>Shared Cosmos DB</strong><span>Run ownership, memo and approval commits</span></div>
+        </div>
+        <figcaption id="wiring">Azure target wiring. Each worker uses its own region's model and tools, and reads and writes the shared business store. The DTS pair, not Foundry, carries the workflow to the other region.</figcaption>
+      </figure>
+    </div>
+    <div class="chapters">
+      <section id="checkpoints">
+        <h2>Two records, different jobs</h2>
+        <p>The scheduler remembers which activity or agent call finished. The business record remembers whether a memo, approval, or summary was already committed. Losing the latest scheduler checkpoint can cause a retry; it must not cause a second write.</p>
+        <ul class="ledger">
+          <li><b>S1&ndash;2</b><span>Load three years of synthetic financials and calculate four ratios in Python.</span></li>
+          <li><b>S3&ndash;5</b><span>Retrieve credit policy from Foundry IQ, look for public sector signals via the regional toolbox, then produce a structured rating proposal. Only the sector label goes into the web agent.</span></li>
+          <li><b>S6&ndash;7</b><span>Draft and file a memo. Request approval for a two-notch downgrade or an exception. A decision accepted before the deadline is saved before the scheduler is notified.</span></li>
+          <li><b>S8</b><span>Summarize the batch once all 12 reviews have finished.</span></li>
+        </ul>
+        <p class="note"><strong>The ownership check comes first.</strong> An old worker cannot write or even replay a successful commit after the business record advances to a newer fencing epoch. The new owner and a side-effect commit are both guarded by the same transaction boundary.</p>
+      </section>
+      <section id="drill">
+        <h2>Move a paused review to B</h2>
+        <p>Run from the repository root with Python 3.13. No Azure login, packages or <code>.env</code> required. Use a fresh run ID for each pass.</p>
+        <pre tabindex="0"><code>python -m credit_review local start field-guide
+python -m credit_review local run field-guide
+python -m credit_review local approve field-guide o05 approved
+python -m credit_review local --region b --epoch 2 run field-guide
+python -m credit_review local approve field-guide o09 approved
+python -m credit_review local --region b --epoch 2 run field-guide
+python -m credit_review local status field-guide</code></pre>
+        <p>At the end, find 12 memos, two approved outcomes, and one summary. In <code>ownership</code>, find A/1 then B/2. Original memo outbox records still identify the worker that wrote them. Try the old A command again: it should fail with <code>StaleOwner</code>.</p>
+        <p>Run <code>python -m unittest discover -s tests -v</code> for the repeatable local scenarios, including a crash after a memo commit but before the matching checkpoint.</p>
+      </section>
+      <section id="azure">
+        <h2>Know what the drill proves</h2>
+        <p><strong>Local:</strong> SQLite, deterministic agent fixtures, virtual time and injected faults exercise the application invariants for T0&ndash;T8. This is not a DTS, Cosmos, network, search or model emulator.</p>
+        <p><strong>Azure:</strong> The worker and API connect to existing regional resources. Fill <code>.env</code> from <code>.env.example</code>, then follow the <a href="README.md#connect-to-existing-azure-resources">setup and live runbook</a>. Record actual scheduler history and business outbox evidence before drawing RTO or RPO conclusions.</p>
+        <p><strong>Boundaries:</strong> Azure provisioning and fault injection are operator actions. The hosted comparison uses the four-agent workflow with separate checkpoints and shared business writes; its SDK and cloud recovery remain unverified. T10 requires an available direct Web IQ tool, regional publication and live verification. See the <a href="README.md#t9-hosted-boundary-comparison">runbook</a>; local results do not prove cloud recovery.</p>
+      </section>
+    </div>
+  </main>
+  <footer><div class="chapters">Woodgrove synthetic drill &middot; No real borrower data &middot; <a href="#top">Back to top</a></div></footer>
+</body>
+</html>
