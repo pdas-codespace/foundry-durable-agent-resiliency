@@ -1,0 +1,5 @@
+**
+!Dockerfile
+!requirements-azure.txt
+!credit_review/
+!credit_review/*.py
