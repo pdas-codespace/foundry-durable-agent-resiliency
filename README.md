@@ -4,6 +4,8 @@ Run a synthetic twelve-obligor credit review, pause it for officer approval, and
 
 **Read the [offline field guide](guide.html):** open `guide.html` in a browser (`Start-Process .\guide.html` in PowerShell).
 
+For a file-by-file explanation and spec-to-code comparison, open the [code companion](code-companion.html) (`Start-Process .\code-companion.html`).
+
 ## Run locally
 
 ```powershell
