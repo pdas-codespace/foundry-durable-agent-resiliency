@@ -1,8 +1,10 @@
 # Two-region durable credit review
 
-Run a synthetic twelve-obligor credit review, pause it for officer approval, and move it from region A to region B without duplicating a memo or approval. The local simulator needs **Python 3.13, no Azure credentials, and no packages**. The optional Azure entry points connect to resources you provision separately.
+Run a synthetic twelve-obligor credit review, pause it for officer approval, and move it from region A to region B without duplicating a memo or approval. The local simulator needs **Python 3.13, no Azure credentials, and no packages**. The optional Azure entry points connect to provisioned resources.
 
 **Read the [offline field guide](guide.html):** open `guide.html` in a browser (`Start-Process .\guide.html` in PowerShell).
+
+**Run the Azure lab:** follow the [step-by-step regional test runbook](docs/azure-regional-drill.md). It includes Bicep provisioning, regional deployment/RBAC/fixtures, baseline checks, staged application unavailability, DTS/Cosmos takeover, same-run failback, evidence collection and guarded cleanup. Foundry models/toolboxes/Search must first pass the documented parity checklist. The repeatable fault stops regional applications, not an actual Azure region; forced DTS promotion is a separate explicit data-loss operation.
 
 ## Run locally
 
@@ -27,7 +29,7 @@ The worker checks the epoch and region before returning even an existing side ef
 
 ## Connect to existing Azure resources
 
-The application does not provision, pair, deploy, fail over, or mutate Azure infrastructure. Setting `.env` alone does not create the following dependencies. Check the live [DTS DR docs](https://learn.microsoft.com/azure/durable-task/scheduler/disaster-recovery-configure) and [Foundry toolbox docs](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox) before using preview features.
+The application entry points do not provision, pair, deploy, fail over, or mutate Azure infrastructure. Use the opt-in scripts in the [Azure lab runbook](docs/azure-regional-drill.md), or provision the resources yourself as below. Setting `.env` alone does not create the following dependencies. Check the live [DTS DR docs](https://learn.microsoft.com/azure/durable-task/scheduler/disaster-recovery-configure) and [Foundry toolbox docs](https://learn.microsoft.com/azure/foundry/agents/how-to/tools/toolbox) before using preview features.
 
 1. Use two equal Dedicated DTS schedulers, one fresh isolated hub (`creditreview`) on A, and pair A/B before starting workers. Keep B's worker on B's scheduler, not A's. Verify each scheduler's region, support, quota and role on the actual drill date.
 2. In each Foundry project, deploy matching chat and embedding model versions, connect that region's Search-backed `credit-policy` knowledge base, and build a local toolbox from the [parity manifest](tooling/credit-review-tools.yaml). Check the actual MCP names: `knowledge_base_retrieve` (raw or `credit_policy_kb___knowledge_base_retrieve`) and `web_intel`. `web_intel` is the A2A path to a prompt agent with direct Web IQ; the distinct Bing path is disabled by default. Check the toolbox version, RBAC, RAI policy and read-only tool behavior in each project. Index the same [compact synthetic policy](policy/woodgrove-commercial-credit.md) into both knowledge bases. It covers the implemented rules, not the spec's 25-page corpus.
