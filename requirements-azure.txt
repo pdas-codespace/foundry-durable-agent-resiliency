@@ -1,0 +1,11 @@
+agent-framework-core==1.26.0
+agent-framework-durabletask==1.0.0
+agent-framework-foundry==1.16.2
+agent-framework-foundry-hosting==1.0.0b261112
+azure-cosmos==4.17.1
+azure-identity==1.27.1
+azure-monitor-opentelemetry==1.8.12
+azure-storage-blob==12.31.1
+durabletask==1.13.0
+durabletask-azuremanaged==1.13.0
+python-dotenv==1.2.4

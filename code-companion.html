@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inside the durable credit review | Code companion</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3f8f4;
+      --sheet: #fbfdfa;
+      --ink: #102d2b;
+      --muted: #365853;
+      --accent: #006158;
+      --line: #91b1a7;
+      --wash: #dceee5;
+      --deep: #123e38;
+      --dark: #092e29;
+      --pale: #f4fff8;
+      font: 100%/1.65 "Segoe UI", system-ui, sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 1.5rem; }
+    body { margin: 0; }
+    a { color: var(--accent); text-underline-offset: .2em; }
+    a:hover { text-decoration-thickness: .14em; }
+    a:focus-visible, summary:focus-visible, pre:focus-visible, .table-wrap:focus-visible {
+      outline: 3px solid #006158;
+      outline-offset: 3px;
+    }
+    .masthead a:focus-visible { outline-color: #f4fff8; }
+    .skip {
+      position: absolute;
+      top: -8rem;
+      left: 1rem;
+      z-index: 20;
+      padding: .5rem .8rem;
+      background: var(--sheet);
+      color: var(--ink);
+    }
+    .skip:focus { top: .5rem; }
+    .wrap { width: min(100% - 3rem, 85rem); margin-inline: auto; }
+    .masthead { background: var(--deep); color: var(--pale); }
+    .masthead-inner {
+      min-height: 3.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem 1.5rem;
+      flex-wrap: wrap;
+      padding-block: .7rem;
+    }
+    .masthead a { color: var(--pale); }
+    .brand { font-weight: 700; text-decoration: none; }
+    .masthead-links { display: flex; flex-wrap: wrap; gap: .6rem 1.2rem; font-size: .92rem; }
+    h1, h2, h3, h4, p { margin: 0; }
+    p + p, h2 + p, h3 + p, h4 + p { margin-top: .75rem; }
+    p, li, dd { max-width: 76ch; }
+    h1 {
+      font-size: clamp(2.7rem, 5.8vw, 5.6rem);
+      line-height: .99;
+      letter-spacing: -.04em;
+      max-width: 13ch;
+      text-wrap: balance;
+    }
+    h2 { font-size: clamp(1.8rem, 3.1vw, 2.75rem); line-height: 1.12; letter-spacing: -.035em; }
+    h3 { font-size: clamp(1.23rem, 1.65vw, 1.48rem); line-height: 1.25; letter-spacing: -.015em; }
+    h4 { font-size: 1.04rem; line-height: 1.35; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.03fr) minmax(0, .97fr);
+      gap: clamp(2.5rem, 5vw, 5.5rem);
+      align-items: center;
+      padding-block: clamp(3rem, 6vw, 5.5rem);
+    }
+    .hero p { color: var(--muted); font-size: clamp(1.05rem, 1.5vw, 1.23rem); margin-top: 1.25rem; }
+    .primary-link {
+      display: inline-flex;
+      align-items: center;
+      gap: .75rem;
+      margin-top: 1.5rem;
+      padding: .72rem 1rem;
+      background: var(--deep);
+      color: var(--pale);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .primary-link:hover { background: var(--dark); }
+    .diagram {
+      margin: 0;
+      padding: clamp(1.15rem, 3vw, 2rem);
+      border: 1px solid var(--line);
+      background: var(--wash);
+    }
+    .diagram h2 { font-size: 1.35rem; letter-spacing: -.02em; }
+    .diagram p { font-size: .95rem; margin-top: .45rem; }
+    .diagram-flow { display: grid; gap: .55rem; margin-top: 1.2rem; }
+    .flow-top, .flow-box {
+      padding: .8rem .9rem;
+      background: var(--sheet);
+      border: 1px solid var(--line);
+    }
+    .flow-top { background: var(--deep); color: var(--pale); border-color: var(--deep); }
+    .flow-box strong, .flow-top strong { display: block; }
+    .flow-box span, .flow-top span { display: block; font-size: .9rem; }
+    .flow-top span { color: #d8eee4; }
+    .flow-box span { color: var(--muted); }
+    .flow-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    .diagram figcaption { color: var(--muted); font-size: .88rem; margin-top: .8rem; }
+    .chapter-bar { border-block: 1px solid var(--line); background: var(--sheet); }
+    .chapter-bar nav { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; padding-block: .85rem; }
+    .chapter-bar a { font-weight: 650; font-size: .94rem; }
+    .layout { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: clamp(2rem, 4vw, 4.5rem); }
+    .rail { align-self: start; position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; padding-block: 2rem; }
+    .rail h2 { font-size: 1rem; letter-spacing: 0; }
+    .rail p { color: var(--muted); font-size: .84rem; margin-top: .4rem; }
+    .rail ul { padding: 0; list-style: none; margin: .8rem 0 0; }
+    .rail li { border-top: 1px solid var(--line); }
+    .rail a { display: block; padding: .38rem 0; font-size: .88rem; overflow-wrap: anywhere; }
+    .mobile-index { display: none; }
+    .reading { min-width: 0; padding-bottom: 4rem; }
+    .chapter { padding-block: clamp(2.3rem, 5vw, 4rem); border-bottom: 1px solid var(--line); }
+    .chapter > h2 { max-width: 24ch; }
+    .chapter > h3 { margin-top: 1.75rem; }
+    .chapter > p:first-of-type { font-size: 1.08rem; }
+    .chapter-intro { max-width: 74ch; }
+    .callout {
+      margin-block: 1.2rem;
+      padding: 1rem 1.15rem;
+      background: var(--wash);
+      border: 1px solid var(--line);
+    }
+    .callout strong { color: var(--deep); }
+    .notice { background: #e9f1dc; border-color: #9baa7f; }
+    .source-line { color: var(--muted); font-size: .93rem; margin-top: .65rem; }
+    .source-line a { font-weight: 650; }
+    .table-wrap { width: 100%; overflow-x: auto; margin-block: 1.2rem; border-block: 1px solid var(--line); }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: .75rem .75rem .75rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: .9rem; color: var(--muted); }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { font-weight: 700; white-space: nowrap; }
+    .wide-table { min-width: 40rem; }
+    .step-table { min-width: 38rem; }
+    .file {
+      padding-block: 2.1rem;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 1.5rem;
+    }
+    .file:last-child { border-bottom: 0; padding-bottom: 0; }
+    .file h3 { overflow-wrap: anywhere; }
+    .file p { margin-top: .75rem; }
+    .file dl { margin: 1rem 0 0; }
+    .file dt { font-weight: 700; margin-top: .85rem; }
+    .file dd { margin: .15rem 0 0; }
+    ul, ol { padding-left: 1.35rem; margin-block: .9rem; }
+    li + li { margin-top: .35rem; }
+    code, pre { font-family: Consolas, "Courier New", monospace; }
+    :not(pre) > code {
+      background: var(--wash);
+      padding: .08em .23em;
+      overflow-wrap: anywhere;
+      font-size: .92em;
+    }
+    pre {
+      overflow-x: auto;
+      background: var(--deep);
+      color: var(--pale);
+      padding: 1rem 1.15rem;
+      margin: 1rem 0;
+      line-height: 1.55;
+      font-size: .88rem;
+      tab-size: 4;
+    }
+    .comparison { display: grid; gap: 1rem; margin-top: 1.35rem; }
+    .claim { padding: 1.1rem 0; border-top: 1px solid var(--line); }
+    .claim h3 { display: flex; align-items: baseline; gap: .7rem; }
+    .claim h3 span { color: var(--accent); font-size: .92rem; font-weight: 750; flex: none; }
+    .claim p { margin-top: .55rem; }
+    .tag {
+      display: inline-block;
+      padding: .05rem .42rem;
+      border: 1px solid var(--line);
+      color: var(--deep);
+      background: var(--sheet);
+      font-size: .79rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .glossary { display: grid; grid-template-columns: minmax(8rem, .3fr) 1fr; gap: .75rem 1.5rem; margin-top: 1.2rem; }
+    .glossary dt { font-weight: 700; }
+    .glossary dd { margin: 0; }
+    .endnote { margin-top: 1.5rem; font-size: .93rem; color: var(--muted); }
+    footer { border-top: 1px solid var(--line); padding-block: 1.5rem 2.5rem; color: var(--muted); }
+    @media (max-width: 63rem) {
+      .hero { grid-template-columns: 1fr; }
+      .hero h1 { max-width: 16ch; }
+      .layout { grid-template-columns: 1fr; }
+      .rail { display: none; }
+      .mobile-index { display: block; margin-top: 1.3rem; padding: .85rem 1rem; border: 1px solid var(--line); background: var(--sheet); }
+      .mobile-index summary { cursor: pointer; font-weight: 700; }
+      .mobile-index ul { columns: 2; column-gap: 1.5rem; }
+      .mobile-index li { break-inside: avoid; overflow-wrap: anywhere; }
+    }
+    @media (max-width: 38rem) {
+      .wrap { width: calc(100% - 1.5rem); }
+      .hero { padding-block: 2.6rem; }
+      .flow-split, .glossary { grid-template-columns: 1fr; }
+      .glossary dd { margin-bottom: .35rem; }
+      .mobile-index ul { columns: 1; }
+      pre { font-size: .82rem; padding: .85rem; }
+    }
+    @media print {
+      :root { background: white; color: black; font-size: 10pt; }
+      .masthead, .chapter-bar, .rail, .mobile-index, .primary-link, .skip { display: none; }
+      .wrap { width: 100%; }
+      .hero, .layout { display: block; }
+      .hero { padding: 0 0 1rem; }
+      .diagram, .callout { background: white; color: black; }
+      .flow-top, pre { background: white; color: black; border: 1px solid black; }
+      .flow-top span, .flow-box span { color: black; }
+      pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+      a { color: black; }
+      .file, .claim, figure, pre, tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to the code companion</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="#top">Woodgrove &middot; Code companion</a>
+      <nav class="masthead-links" aria-label="Related documents">
+        <a href="guide.html">Field guide</a>
+        <a href="README.md">Setup and runbook</a>
+        <a href="#glossary">Glossary</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap hero">
+    <div>
+      <h1>Inside the durable credit review</h1>
+      <p>Follow one synthetic borrower through the workflow, then read the implementation file by file. The last chapters connect the code to the failover spec and show what still needs real Azure evidence.</p>
+      <a class="primary-link" href="#walkthrough">Follow one review <span aria-hidden="true">&darr;</span></a>
+    </div>
+    <figure class="diagram">
+      <h2>One run, two kinds of memory</h2>
+      <p>The important distinction behind nearly every file in this repository.</p>
+      <div class="diagram-flow">
+        <div class="flow-top"><strong>Workflow definition</strong><span>What should happen next?</span></div>
+        <div class="flow-split">
+          <div class="flow-box"><strong>Execution history</strong><span>Completed steps, timers and agent calls</span></div>
+          <div class="flow-box"><strong>Business record</strong><span>Ownership, memos, approvals and outbox</span></div>
+        </div>
+      </div>
+      <figcaption>A replay can repeat an operation after a missing checkpoint. The business record is where a repeated memo or approval is recognized.</figcaption>
+    </figure>
+  </div>
+
+  <div class="chapter-bar">
+    <nav class="wrap" aria-label="Companion chapters">
+      <a href="#start">Start here</a>
+      <a href="#walkthrough">One review</a>
+      <a href="#memory">State and replay</a>
+      <a href="#approval">Approvals</a>
+      <a href="#files">File by file</a>
+      <a href="#alignment">Paper alignment</a>
+      <a href="#drills">Drills and evidence</a>
+      <a href="#glossary">Glossary</a>
+    </nav>
+  </div>
+
+  <div class="wrap layout">
+    <aside class="rail" aria-label="File index">
+      <h2>Read by file</h2>
+      <p>Use your browser's Find command to search this page.</p>
+      <nav aria-label="Source file index">
+        <ul>
+          <li><a href="#file-entry">Entry points</a></li>
+          <li><a href="#file-domain">domain.py</a></li>
+          <li><a href="#file-workflow">workflow.py</a></li>
+          <li><a href="#file-activities">activities.py</a></li>
+          <li><a href="#file-state">state.py</a></li>
+          <li><a href="#file-cosmos">azure_store.py</a></li>
+          <li><a href="#file-local">local.py</a></li>
+          <li><a href="#file-settings">settings.py</a></li>
+          <li><a href="#file-agents">azure_agents.py</a></li>
+          <li><a href="#file-runtime">azure_runtime.py</a></li>
+          <li><a href="#file-hosted-engine">hosted_engine.py</a></li>
+          <li><a href="#file-hosted-credit">hosted_credit.py</a></li>
+          <li><a href="#file-hosted-probe">hosted_probe.py</a></li>
+          <li><a href="#file-evidence">evidence.py</a></li>
+          <li><a href="#support-files">Configuration and tests</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="reading" id="main">
+      <details class="mobile-index">
+        <summary>Jump to a source file</summary>
+        <nav aria-label="Source file index">
+          <ul>
+            <li><a href="#file-entry">Entry points</a></li>
+            <li><a href="#file-domain">domain.py</a></li>
+            <li><a href="#file-workflow">workflow.py</a></li>
+            <li><a href="#file-activities">activities.py</a></li>
+            <li><a href="#file-state">state.py</a></li>
+            <li><a href="#file-cosmos">azure_store.py</a></li>
+            <li><a href="#file-local">local.py</a></li>
+            <li><a href="#file-settings">settings.py</a></li>
+            <li><a href="#file-agents">azure_agents.py</a></li>
+            <li><a href="#file-runtime">azure_runtime.py</a></li>
+            <li><a href="#file-hosted-engine">hosted_engine.py</a></li>
+            <li><a href="#file-hosted-credit">hosted_credit.py</a></li>
+            <li><a href="#file-hosted-probe">hosted_probe.py</a></li>
+            <li><a href="#file-evidence">evidence.py</a></li>
+            <li><a href="#support-files">Configuration and tests</a></li>
+          </ul>
+        </nav>
+      </details>
+
+      <section class="chapter" id="start">
+        <h2>Start with the boundaries</h2>
+        <p class="chapter-intro">This is a synthetic resiliency reference, not a lending system and not a deployed Azure environment. The same review definition has three execution paths; they share business rules but do not prove the same things.</p>
+        <div class="table-wrap" role="region" aria-label="Execution path comparison" tabindex="0">
+          <table class="wide-table">
+            <thead><tr><th scope="col">Path</th><th scope="col">How it runs</th><th scope="col">What it can establish here</th></tr></thead>
+            <tbody>
+              <tr><td>Local</td><td>SQLite, a virtual clock and deterministic mock agents.</td><td>Application-level replay, idempotency, approval and fencing behavior in a simulation.</td></tr>
+              <tr><td>DTS worker</td><td>Regional worker, durable orchestrations and agents, regional Foundry tools, Blob and Cosmos.</td><td>An implementation to exercise against existing Azure resources; real disaster recovery is not yet demonstrated.</td></tr>
+              <tr><td>Hosted</td><td>Native Responses workflow with regional hosted checkpoints and the same Cosmos business record.</td><td>A comparison implementation; its SDK execution and hosted recovery have not been verified here.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout notice">
+          <strong>About the white paper.</strong> The attached Word file is protected and could not be read by the available document reader; an attempt to open it with the installed Office reader did not complete. The comparison below uses the six claims and section references recorded in the accompanying <em>Two-Region Failover Test Spec</em>, not a direct reading of the paper. Treat it as a review map, not a verified paper-to-code verdict.
+        </div>
+        <p>Read the code in this order: <a href="#file-entry">entry point</a> &rarr; <a href="#file-workflow">workflow</a> &rarr; <a href="#file-domain">domain rules</a> &rarr; <a href="#file-state">business state</a> &rarr; a driver: <a href="#file-local">local</a>, <a href="#file-runtime">DTS</a>, or <a href="#file-hosted-credit">hosted</a>.</p>
+        <p>Source links work when this HTML file remains at the repository root. If you download the HTML by itself, the explanations still work offline, but those links need the accompanying checkout.</p>
+        <h3>Observe a run before reading the driver</h3>
+        <p>From the repository root, use a fresh ID with Python 3.13. These commands do not call Azure:</p>
+        <pre tabindex="0"><code>python -m credit_review local start code-study
+python -m credit_review local run code-study
+python -m credit_review local status code-study
+python -m credit_review local history code-study</code></pre>
+        <p>The run pauses for approval. Compare the business state in <code>status</code> with the simulated execution entries in <code>history</code>; then follow the <a href="guide.html#drill">field guide's full approval and takeover walkthrough</a>.</p>
+      </section>
+
+      <section class="chapter" id="walkthrough">
+        <h2>Follow one review</h2>
+        <p class="chapter-intro">A run contains twelve obligors. <code>batch()</code> groups them, and <code>review()</code> describes the same ordered work for each one. The application, not an LLM, chooses the next step.</p>
+        <div class="callout">
+          <strong>Worked example: <code>o05</code>.</strong> Its synthetic sector is food distribution. Latest debt of 105 divided by EBITDA of 20 gives leverage of 5.25; EBITDA divided by debt service of 20 gives DSCR of 1.00. Both cross that sector's synthetic limits. The deterministic proposal moves from rating 4 to 6, so an officer approval is requested.
+        </div>
+        <div class="table-wrap" role="region" aria-label="Review workflow steps" tabindex="0">
+          <table class="step-table">
+            <thead><tr><th scope="col">Step</th><th scope="col">What happens</th><th scope="col">Where to read</th></tr></thead>
+            <tbody>
+              <tr><td>S1</td><td>Load one fixture. In Azure, read the matching regional Blob and reject a payload that differs from the synthetic fixture.</td><td><a href="#file-activities">Activities</a>; <a href="#file-runtime">worker loader</a></td></tr>
+              <tr><td>S2</td><td>Compute latest-year leverage, debt-service coverage, interest coverage and liquidity ratios.</td><td><a href="#file-domain"><code>spread()</code></a></td></tr>
+              <tr><td>S3</td><td>Compute deterministic breach and exception flags; ask PolicyAgent for policy evidence while requiring those flags to remain unchanged.</td><td><a href="#file-workflow"><code>review()</code></a>; <a href="#file-agents">tool middleware</a></td></tr>
+              <tr><td>S4</td><td>Ask MarketIntelAgent for public-sector signals; only the sector label is supplied to the agent.</td><td><a href="#file-domain">agent contract</a>; <a href="#file-agents">tool allowlist</a></td></tr>
+              <tr><td>S5</td><td>Compute the synthetic rating proposal in code; ask RiskRaterAgent to explain it without changing the numbers.</td><td><a href="#file-domain"><code>rating_inputs()</code></a></td></tr>
+              <tr><td>S6</td><td>Ask MemoWriterAgent for text, then atomically record the memo and its outbox key.</td><td><a href="#file-state"><code>memo()</code></a></td></tr>
+              <tr><td>S7</td><td>For a two-notch deterioration or exception, persist one request and wait for an approved, rejected, or timed-out outcome.</td><td><a href="#approval">Approval timeline</a></td></tr>
+              <tr><td>S8</td><td>After all reviews finish, ask MemoWriterAgent for a batch summary and commit it once.</td><td><a href="#file-workflow"><code>batch()</code></a>; <a href="#file-state"><code>summary()</code></a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The fixture design yields three covenant breaches, two two-notch downgrades and one facility exception; only <code>o05</code> and <code>o09</code> need approval. The DTS path can run each configured group concurrently; the local simulator and hosted comparison execute the work sequentially.</p>
+        <p class="source-line">Start in <a href="credit_review/workflow.py">credit_review/workflow.py</a>, then follow each yielded operation to its driver.</p>
+      </section>
+
+      <section class="chapter" id="memory">
+        <h2>What survives, and why</h2>
+        <p class="chapter-intro">Execution history answers “which operation has a recorded result?” Business state answers “who may write, and was this business effect already committed?” They are deliberately separate.</p>
+        <div class="table-wrap" role="region" aria-label="Execution history and business state" tabindex="0">
+          <table class="wide-table">
+            <thead><tr><th scope="col">Execution path</th><th scope="col">Execution history</th><th scope="col">Business state</th></tr></thead>
+            <tbody>
+              <tr><td>Local</td><td><code>history.sqlite</code>: simulated operation results, executions and virtual time.</td><td><code>business.sqlite</code>: one JSON run record per run ID.</td></tr>
+              <tr><td>DTS</td><td>DTS task-hub history, durable agent entities, timers and events.</td><td>One Cosmos NoSQL item for the run, partitioned by <code>/runId</code>.</td></tr>
+              <tr><td>Hosted</td><td>Native workflow checkpoint state in the host's configured state store.</td><td>The same Cosmos run aggregate and idempotent business operations.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>In the Azure design, the ledger, outbox, memo and approval maps are fields of <strong>one item</strong>, not the four containers described in the spec. The conditional item replacement puts the fence and the business effect in one atomic boundary. This is intentionally small-scale and is constrained by Cosmos item size.</p>
+        <pre tabindex="0"><code>Example business record (illustrative, abbreviated)
+{
+  "runId": "demo", "ownerRegion": "a", "fencingToken": 1,
+  "watermark": {"o05": {"S1": "a", "S6": "a"}},
+  "outbox": {"demo:o05:memo": {
+    "kind": "memo", "status": "committed", "result": {"text": "..."}
+  }},
+  "memos": {"o05": {"text": "..."}},
+  "approvals": {"o05": {"status": "pending", "deadline": 1800}},
+  "summary": null
+}</code></pre>
+        <p><code>watermark</code> is an application marker, not a substitute for the scheduler's complete history. The <code>dtsStatus</code> field returned by the API is added to the response; it is not the Cosmos business record's own status.</p>
+        <h3>Failure between commit and checkpoint</h3>
+        <ol>
+          <li>A writes <code>demo:o05:memo</code> into the business document, but the execution checkpoint for that operation is lost.</li>
+          <li>After a takeover, B replays the operation and its higher epoch claims the business document.</li>
+          <li>The fence is checked first. The outbox then finds the existing key and returns A's original memo instead of creating another business result.</li>
+          <li>A later attempt from A's old epoch is rejected after B's claim. If the underlying business commit itself was lost before replication, this example's premise no longer holds.</li>
+        </ol>
+        <div class="callout"><strong>Important fence boundary.</strong> Epochs are supplied by the operator. A higher epoch takes ownership when a fenced state operation runs; until then, an old owner has not yet been fenced. Consistency, write-region control and replication loss still matter.</div>
+      </section>
+
+      <section class="chapter" id="approval">
+        <h2>An approval is a small protocol</h2>
+        <ol>
+          <li><strong>Request:</strong> <code>RunState.request()</code> commits <code>run:obligor:approval</code> and preserves the original deadline on replay.</li>
+          <li><strong>Intent:</strong> the approval API validates a decision and persists it in the business record before attempting a DTS wake-up. In hosted mode it persists intent without a DTS client.</li>
+          <li><strong>Wake or poll:</strong> DTS waits for <code>ApprovalDecision</code> or a durable timer; the timer rechecks roughly every 15 seconds if notification is missed. The hosted path polls the same stored intent.</li>
+          <li><strong>Outcome:</strong> <code>RunState.outcome()</code> commits <code>run:obligor:approval_outcome</code> once. No intent at or after the deadline becomes <code>timed_out</code>, never approval.</li>
+        </ol>
+        <p>An identical repeated decision is acknowledged as already accepted, while a different or late decision is rejected. An intent accepted before the deadline can still be applied after the deadline. The API's <code>202</code> means the intent was persisted, not that the workflow has committed the outcome.</p>
+        <p class="source-line">Read <a href="#file-state"><code>request()</code>, <code>approve()</code>, <code>outcome()</code></a>, then the <a href="#file-runtime">API and wait driver</a>.</p>
+      </section>
+
+      <section class="chapter" id="files">
+        <h2>The source, file by file</h2>
+        <p class="chapter-intro">Each section describes the logical pieces of one file, what they hand to the next file, and the limit that matters when comparing it with the design. Links open the source in this repository.</p>
+
+        <section class="file" id="file-entry">
+          <h3><code>__main__.py</code> and <code>__init__.py</code> &middot; The doors into the program</h3>
+          <p class="source-line"><a href="credit_review/__main__.py">Open credit_review/__main__.py</a> &middot; <a href="credit_review/__init__.py">Open __init__.py</a></p>
+          <dl>
+            <dt>Command parser</dt>
+            <dd><code>main()</code> offers <code>local</code>, <code>azure</code> and <code>fixtures</code>. Local commands include start, run, status, history, approve, advance and <code>lose-latest</code>. The Azure branch imports its SDK-dependent runtime only when requested, keeping the local simulator dependency-free.</dd>
+            <dt>Dispatch and errors</dt>
+            <dd>The local path creates a <code>Local</code> driver with a directory, region and epoch. A pause is reported as JSON; missing runs, conflicts and invalid inputs exit with an error. <code>fixtures</code> writes twelve JSON files for an operator to upload. <code>__init__.py</code> simply identifies the package.</dd>
+            <dt>Why it matters</dt>
+            <dd>Local <code>start</code> uses zero pacing. <code>lose-latest</code> deliberately removes simulated history, so use it only on a throwaway local run. The parser does not provision infrastructure.</dd>
+          </dl>
+        </section>
+
+        <section class="file" id="file-domain">
+          <h3><code>domain.py</code> &middot; The deterministic credit model</h3>
+          <p class="source-line"><a href="credit_review/domain.py">Open credit_review/domain.py</a></p>
+          <dl>
+            <dt>Fixtures and calculations</dt>
+            <dd><code>SECTORS</code> defines leverage and DSCR thresholds. <code>fixture()</code> constructs twelve invented obligors with three years of financials; <code>spread()</code> calculates four latest-year ratios. <code>policy_flags()</code> and <code>rating_inputs()</code> determine the synthetic flags, notch change and proposed rating.</dd>
+            <dt>Agent contracts</dt>
+            <dd><code>AGENTS</code> contains the four instructions and expected JSON shapes. <code>market_tool_names()</code> validates the configured MCP name and optionally allows the separate Bing comparison tool. The web agent receives the sector, not a borrower name or financial statement.</dd>
+            <dt>Validation and mocks</dt>
+            <dd><code>validate()</code> checks exact fields, unchanged deterministic values, nonempty policy citations, rating bounds and HTTPS/date structure for each supplied market signal. An empty market-signal list is permitted. <code>mock_agent()</code> returns deterministic local results; <code>needs_approval()</code> applies the two-notch-or-exception rule.</dd>
+            <dt>Review carefully</dt>
+            <dd>These are deliberately simplified lending rules, not a real rating model. A structurally valid citation or successful tool call is not independent proof that the cited source supports a claim.</dd>
+          </dl>
+        </section>
+
+        <section class="file" id="file-workflow">
+          <h3><code>workflow.py</code> &middot; A replayable plan, not an I/O client</h3>
+          <p class="source-line"><a href="credit_review/workflow.py">Open credit_review/workflow.py</a></p>
+          <p>The frozen dataclasses <code>Activity</code>, <code>AgentCall</code>, <code>Parallel</code>, <code>Wait</code> and <code>Retry</code> are requests to a driver. The generator yields one request and later receives its result; it does not itself call Azure, read the clock or write a database.</p>
+          <pre tabindex="0"><code>@dataclass(frozen=True)
+class AgentCall:
+    name: str
+    inputs: dict
+    step: str</code></pre>
+          <dl>
+            <dt><code>ask()</code></dt>
+            <dd>Yields an agent call, parses JSON and applies <code>validate()</code>. Invalid or failed results are retried up to twelve attempts, with a 60-second <code>Retry</code> between attempts; exhaustion raises an error rather than accepting a fabricated result.</dd>
+            <dt><code>review()</code></dt>
+            <dd>Creates the S1&ndash;S7 sequence, marks application watermarks, requests a memo commit, and loops between outcome checks and <code>Wait</code> until approval resolves or expires.</dd>
+            <dt><code>batch()</code></dt>
+            <dd>Enters the run, yields groups of obligor numbers according to <code>parallel</code>, collects their results, asks for a summary and commits it. A driver interprets <code>Parallel</code>; the definition alone does not create parallelism.</dd>
+            <dt>Replay principle</dt>
+            <dd>The same recorded operation results reproduce the same control-flow decisions. This does not make an LLM deterministic or guarantee that an uncheckpointed model call cannot run again.</dd>
+          </dl>
+        </section>
+
+        <section class="file" id="file-activities">
+          <h3><code>activities.py</code> &middot; The side-effect dispatcher</h3>
+          <p class="source-line"><a href="credit_review/activities.py">Open credit_review/activities.py</a></p>
+          <dl>
+            <dt>Options and dependencies</dt>
+            <dd><code>options()</code> bounds pacing, group size and timeout. <code>Activities</code> accepts a state object plus injectable loader, clock and sleep functions. Local tests can therefore use fixtures and virtual time while Azure uses Blob and wall-clock time.</dd>
+            <dt><code>execute()</code></dt>
+            <dd><code>enter</code> checks ownership. <code>load</code> checks ownership, sleeps, loads a fixture and records S1; <code>spread</code> computes ratios and records S2. <code>checkpoint</code> records S3&ndash;S5. <code>memo</code>, <code>request</code>, <code>outcome</code> and <code>summary</code> delegate the business mutation to <code>RunState</code>.</dd>
+            <dt>Why the split exists</dt>
+            <dd>The workflow describes a step; this class does the actual work. The state layer, not the LLM or the generator, owns durable business effects.</dd>
+          </dl>
+        </section>
+
+        <section class="file" id="file-state">
+          <h3><code>state.py</code> &middot; Ownership and exactly-once business keys</h3>
+          <p class="source-line"><a href="credit_review/state.py">Open credit_review/state.py</a></p>
+          <dl>
+            <dt>Validation and storage contract</dt>
+            <dd><code>run_id()</code> accepts 1&ndash;64 ASCII letters, numbers, hyphens or underscores, starting with a letter or number. <code>Conflict</code>, <code>StaleOwner</code> and <code>NotFound</code> distinguish failure cases. <code>SqliteStore</code> stores a JSON document per ID; <code>change()</code> uses <code>BEGIN IMMEDIATE</code> to serialize local mutations.</dd>
+            <dt><code>start()</code>, <code>apply()</code> and <code>_claim()</code></dt>
+            <dd>A new run initializes its maps and claims the operator's region/epoch. Reusing an ID with different options conflicts. Every worker mutation through <code>apply()</code> checks ownership first: a lower epoch, or the same epoch from the other region, raises <code>StaleOwner</code>; a higher epoch records the new owner.</dd>
+            <dt><code>_commit()</code> and business operations</dt>
+            <dd>An existing outbox key returns its original result; a new one records its kind, result, timestamp and committing region, worker and epoch. <code>memo()</code>, <code>request()</code>, <code>outcome()</code> and <code>summary()</code> update their materialized fields in the same store mutation.</dd>
+          </dl>
+          <pre tabindex="0"><code>if key in doc["outbox"]:
+    return doc["outbox"][key]["result"]</code></pre>
+          <p>This lookup happens after the worker's ownership check. A replaying current owner gets the original result, but a stale worker is rejected even if the key already exists. Here the outbox is a map of committed results inside the run document, not a message queue or an external delivery service. The guarantee applies to these stored business effects, not automatically to arbitrary external systems.</p>
+          <p><code>approve()</code> is different: ingress stores decision intent without claiming worker ownership. <code>outcome()</code> later applies it under the worker's fence. There is no automatic distributed lease service here; safe epoch assignment and write-region operation remain operator responsibilities.</p>
+        </section>
+
+        <section class="file" id="file-cosmos">
+          <h3><code>azure_store.py</code> &middot; Optimistic concurrency in Cosmos</h3>
+          <p class="source-line"><a href="credit_review/azure_store.py">Open credit_review/azure_store.py</a></p>
+          <dl>
+            <dt><code>read()</code></dt>
+            <dd>Reads one item using the run ID as both item ID and partition key, translating a missing item to <code>NotFound</code>.</dd>
+            <dt><code>change()</code></dt>
+            <dd>Reads and copies the application fields, runs the mutation in memory, then creates the item or replaces it only if the stored ETag still matches. Concurrent create or ETag conflicts cause a fresh read and retry, up to twelve attempts; exhaustion surfaces a conflict.</dd>
+            <dt>Design boundary</dt>
+            <dd>The ETag condition protects a single item; it is not a transaction across four independent containers. The chosen one-item aggregate keeps the fence, outbox and materialized result together, but a larger workload needs another storage design.</dd>
+          </dl>
+        </section>
+
+        <section class="file" id="file-local">
+          <h3><code>local.py</code> &middot; A controlled simulation of replay</h3>
+          <p class="source-line"><a href="credit_review/local.py">Open credit_review/local.py</a></p>
+          <dl>
+            <dt>Separate records</dt>
+            <dd><code>Local</code> creates <code>business.sqlite</code> and <code>history.sqlite</code>. <code>start()</code> initializes both; <code>advance()</code> changes virtual time; <code>approve()</code> uses that time when recording intent.</dd>
+            <dt><code>run()</code> and its nested driver</dt>
+            <dd>The driver rebuilds the generators from the beginning. An <code>actor:index</code> entry supplies a previously recorded result instead of re-executing the operation. New activities use <code>Activities</code>; new agent calls use <code>mock_agent()</code>. A pending approval raises <code>Paused</code>.</dd>
+            <dt>Fault injection</dt>
+            <dd><code>lose_latest()</code> drops a suffix of simulated history, not business commits. The test hook can fail before or after an operation, including after a memo commit but before the matching history entry.</dd>
+            <dt>Boundary</dt>
+            <dd>This is not a DTS, Cosmos, network, model or replication emulator. Its nested group driver is sequential and assumes one local worker at a time.</dd>
+          </dl>
+        </section>
+
+        <section class="file" id="file-settings">
+          <h3><code>settings.py</code> &middot; Regional configuration and guardrails</h3>
+          <p class="source-line"><a href="credit_review/settings.py">Open credit_review/settings.py</a></p>
+          <dl>
+            <dt>Required values and endpoints</dt>
+            <dd><code>required()</code> rejects blank settings. <code>https()</code> checks HTTPS, hostname and absence of embedded credentials or fragments. <code>Settings.load()</code> loads <code>.env</code>, selects the A or B suffix, and requires the toolbox MCP endpoint to belong to the selected Foundry project.</dd>
+            <dt>Runtime differences</dt>
+            <dd>The DTS path requires <code>isolated_v2</code>, a task hub and a regional scheduler endpoint. Hosted mode omits the DTS endpoint and hub, but still requires the region's Foundry, Blob and shared Cosmos settings. Both validate a positive epoch, admission flag and bounded workflow options.</dd>
+            <dt>Boundary</dt>
+            <dd>Matching URL structure is a configuration check, not a live check that model versions, roles, toolbox versions or indexes are actually equivalent.</dd>
+          </dl>
+        </section>
+
+        <section class="file" id="file-agents">
+          <h3><code>azure_agents.py</code> &middot; Foundry agents and scoped tools</h3>
+          <p class="source-line"><a href="credit_review/azure_agents.py">Open credit_review/azure_agents.py</a></p>
+          <dl>
+            <dt><code>make_agent()</code></dt>
+            <dd>Builds a Foundry chat client using the selected region's project and model, and applies the instructions from <code>AGENTS</code>. PolicyAgent and MarketIntelAgent receive middleware that requires a tool; RiskRaterAgent and MemoWriterAgent do not receive a toolbox.</dd>
+            <dt>Request-local toolbox</dt>
+            <dd><code>ToolboxRequest</code> opens <code>FoundryToolbox</code> for the request with an explicit allowed-tool list. The policy list allows the knowledge-base retrieval names; the market list is built from <code>WEB_INTEL_TOOL_NAME</code> and optional Bing comparison. The async context closes the toolbox after the call.</dd>
+            <dt>Grounding guard</dt>
+            <dd><code>RecordToolSuccess</code> records a truthy successful function result in a request-local <code>ContextVar</code>. If no allowed tool succeeds, the middleware raises <code>MiddlewareFailure</code>. <code>tool_choice</code> is required for these agents and <code>store</code> is disabled in their default options.</dd>
+            <dt>Boundary</dt>
+            <dd>The log records a successful tool name, not a verified toolbox version or the semantic quality of evidence. A regional toolbox, its backing tools and RBAC still need to exist and be checked separately.</dd>
+          </dl>
+        </section>
+
+        <section class="file" id="file-runtime">
+          <h3><code>azure_runtime.py</code> &middot; DTS worker and drill API</h3>
+          <p class="source-line"><a href="credit_review/azure_runtime.py">Open credit_review/azure_runtime.py</a></p>
+          <dl>
+            <dt>Clients and retry policy</dt>
+            <dd><code>state_for()</code> constructs the regional-preference Cosmos client and fenced state. <code>scheduler_args()</code> builds the scheduler address and task-hub configuration. Activity retries are separately bounded by an SDK retry policy; they are not the twelve agent-output attempts in <code>ask()</code>.</dd>
+            <dt><code>execute()</code></dt>
+            <dd>Bridges each yielded descriptor to DTS: activities call <code>credit_activity</code>; agent calls use an isolated-v2 durable agent context; groups become sub-orchestrations joined with <code>when_all</code>; retries create durable timers. For approval it races an external event against a timer, then rechecks the persisted decision.</dd>
+            <dt><code>worker()</code></dt>
+            <dd>Loads regional settings, optionally configures Application Insights, validates downloaded Blob fixtures, registers the four agents, activity and two orchestrators, and waits for shutdown. Activity spans include the run ID, obligor, step, region and fencing epoch.</dd>
+            <dt><code>serve()</code> and <code>api_handler()</code></dt>
+            <dd>Expose a small HTTP API with distinct bearer tokens for callers and approvers; each token must have at least 24 characters. <code>GET /runs/{id}</code> combines business state with scheduler status. <code>POST /runs/{id}</code> starts a run; <code>POST /runs/{id}/approvals/{obligor}</code> accepts a JSON decision for <code>o05</code> or <code>o09</code> and saves intent before waking DTS. Hosted approval mode omits DTS and does not start runs through this API.</dd>
+            <dt>Admission and failure boundaries</dt>
+            <dd><code>ADMIT_RUNS</code> gates new submissions; an existing approval can still be recorded. <code>/healthz</code> checks admission and, in DTS mode, a scheduler probe; it does not verify every downstream dependency. Run-state creation and DTS scheduling are separate operations, so retry a failed submission with the same run ID. The sample tokens and HTTP server are not production authentication or a public-facing gateway.</dd>
+          </dl>
+        </section>
+
+        <section class="file" id="file-hosted-engine">
+          <h3><code>hosted_engine.py</code> &middot; Replaying the same plan in a host</h3>
+          <p class="source-line"><a href="credit_review/hosted_engine.py">Open credit_review/hosted_engine.py</a></p>
+          <dl>
+            <dt>Checkpointable progress</dt>
+            <dd><code>initial()</code> creates serializable progress with separate batch, current-obligor and group result journals. <code>next_operation()</code> rebuilds a generator and feeds it saved results until it reaches the next operation.</dd>
+            <dt><code>advance()</code></dt>
+            <dd>Copies progress, executes at most one external operation through an injected executor, records its result, and returns a small step event. It iterates over a <code>Parallel</code> group's obligors one at a time, then passes the collected results back to <code>batch()</code>.</dd>
+            <dt>Why this exists</dt>
+            <dd>It lets the hosted workflow use the same domain plan while recording progress at native workflow boundaries. The journals are application data inside the hosted checkpoint, not a shared cross-region scheduler history.</dd>
+          </dl>
+        </section>
+
+        <section class="file" id="file-hosted-credit">
+          <h3><code>hosted_credit.py</code> &middot; The hosted comparison workload</h3>
+          <p class="source-line"><a href="credit_review/hosted_credit.py">Open credit_review/hosted_credit.py</a></p>
+          <dl>
+            <dt><code>Runtime</code></dt>
+            <dd>Creates the same regional agents and Blob loader plus the shared Cosmos business state. Its async <code>execute()</code> runs activities in a thread, invokes agents, sleeps for retries and polls approval waits. Known Azure, middleware, OpenAI and timeout errors are logged and returned as failed agent results for the bounded workflow retry.</dd>
+            <dt><code>Begin</code> and <code>Step</code></dt>
+            <dd><code>Begin</code> validates and starts the run, stores initial progress in workflow state and sends the first message. Each <code>Step</code> advances one operation, updates progress, emits an event and sends itself another message until the batch completes.</dd>
+            <dt>Host setup</dt>
+            <dd><code>build_workflow()</code> gives executors stable IDs; <code>parse_response()</code> reads a <code>CreditRequest</code>. <code>main()</code> selects <code>HOSTED_REGION</code>, enables resilient tasks and starts <code>ResponsesHostServer</code> with checkpoint storage and <code>resilient_background=True</code>. Recovery requires a stored background response and the appropriate retained host state.</dd>
+            <dt>Boundary</dt>
+            <dd>This is a separate comparison path: it is sequential, uses polling instead of a DTS external event, and does not provide a deployment manifest. Real hosted SDK compatibility, regional isolation and crash recovery have not been verified here.</dd>
+          </dl>
+        </section>
+
+        <section class="file" id="file-hosted-probe">
+          <h3><code>hosted_probe.py</code> &middot; A smaller checkpoint experiment</h3>
+          <p class="source-line"><a href="credit_review/hosted_probe.py">Open credit_review/hosted_probe.py</a></p>
+          <p><code>ProbeRequest</code> takes a run ID and delay. <code>Begin</code> saves those values; <code>Review</code> emits synthetic policy flags for one fixture and schedules the next. The host enables resilient background execution in the same general pattern as the credit comparison.</p>
+          <p>It is useful for isolating the host's checkpoint behavior, but it does not call the four agents, Cosmos, Blob, tools or approval API. It is not evidence that the full T9 scenario passed, and its real SDK execution is also unverified.</p>
+        </section>
+
+        <section class="file" id="file-evidence">
+          <h3><code>evidence.py</code> &middot; Explicit collection, not an automatic verdict</h3>
+          <p class="source-line"><a href="credit_review/evidence.py">Open credit_review/evidence.py</a></p>
+          <dl>
+            <dt>Safe request path</dt>
+            <dd><code>api_base()</code> accepts HTTPS origins, or HTTP only on loopback; <code>NoRedirect</code> prevents forwarding the bearer token through redirects. <code>request()</code> reads the appropriate token from the shell and caps the response size. Network actions require <code>--live</code>.</dd>
+            <dt>Snapshot and compare</dt>
+            <dd><code>snapshot()</code> retains operational metadata and hashes canonical JSON for memos and outbox results; it omits memo text, approval intent and tokens. It refuses to overwrite an existing output file or save a mismatched run ID. <code>compare()</code> reports missing or changed memo IDs and commit keys between snapshots of the same run.</dd>
+            <dt>What it cannot prove</dt>
+            <dd>Two matching snapshots cannot establish how many times a step ran, how many tokens were re-spent, whether a stale write was attempted, whether an external system saw a duplicate, or the RTO. Use scheduler history, telemetry and operator timestamps as well. Snapshot metadata can itself be sensitive.</dd>
+          </dl>
+        </section>
+      </section>
+
+      <section class="chapter" id="support-files">
+        <h2>Configuration, packaging and tests</h2>
+        <p>These files are part of the design, even though they are not workflow code.</p>
+        <div class="table-wrap" role="region" aria-label="Configuration and support files" tabindex="0">
+          <table class="wide-table">
+            <thead><tr><th scope="col">File</th><th scope="col">Purpose and boundary</th></tr></thead>
+            <tbody>
+              <tr><td><a href=".env.example">.env.example</a></td><td>Names shared and regional settings, epochs, admission flags and two distinct API tokens. Values for credentials and endpoints are blank. Copy to ignored <code>.env</code>; it does not create resources.</td></tr>
+              <tr><td><a href="requirements-azure.txt">requirements-azure.txt</a></td><td>Pins the Azure, Agent Framework and Durable Task packages. The local simulator itself uses the standard library.</td></tr>
+              <tr><td><a href="Dockerfile">Dockerfile</a></td><td>Installs those requirements, copies only the Python package, runs as a non-root user and defaults to the Azure CLI entry point. The hosted comparison needs an entrypoint override.</td></tr>
+              <tr><td><a href=".gitignore">.gitignore</a> / <a href=".dockerignore">.dockerignore</a></td><td>Keep local environment files, runtime databases, evidence and other generated files out of Git; the image build context is allowlisted to code and requirements.</td></tr>
+              <tr><td><a href="policy/woodgrove-commercial-credit.md">policy/woodgrove-commercial-credit.md</a></td><td>A compact synthetic policy covering the implemented sector thresholds and escalation rule. It is not the spec's proposed 25-page corpus.</td></tr>
+              <tr><td><a href="tooling/credit-review-tools.yaml">tooling/credit-review-tools.yaml</a></td><td>A parity manifest describing policy MCP, Web IQ via an A2A agent, optional Bing comparison and an RAI policy reference. It is <strong>not</strong> a directly deployable toolbox schema or an automated parity checker.</td></tr>
+              <tr><td><a href="README.md">README.md</a> / <a href="guide.html">guide.html</a></td><td>The operational runbook and shorter visual field guide. Use the README for exact setup and live-drill commands.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>What each test file exercises</h3>
+        <ul>
+          <li><a href="tests/test_drills.py"><code>test_drills.py</code></a>: eight local scenarios for baseline, simulated crash, takeover, lost history, stale writers, dependency failure, approval duplication and expiry.</li>
+          <li><a href="tests/test_evidence.py"><code>test_evidence.py</code></a>: tool-name validation, snapshot redaction and comparison, explicit live opt-in, and HTTP behavior against a loopback test server.</li>
+          <li><a href="tests/test_hosted_credit.py"><code>test_hosted_credit.py</code></a>: the hosted engine with simulated agents and SQLite, including approvals, timeout, invalid outputs, crash after commit and a fresh B-region run.</li>
+          <li><a href="tests/test_hosted_api.py"><code>test_hosted_api.py</code></a>, <a href="tests/test_hosted_wiring.py"><code>test_hosted_wiring.py</code></a> and <a href="tests/test_hosted_probe.py"><code>test_hosted_probe.py</code></a>: loopback ingress and host/probe wiring with SDK modules stubbed, not a real SDK integration.</li>
+          <li><a href="tests/test_settings.py"><code>test_settings.py</code></a>: hosted configuration can be loaded without a DTS endpoint.</li>
+        </ul>
+        <p>The last local verification of this code snapshot reported 21 passing tests. That is useful application evidence, not proof of Azure replication, real Foundry tool behavior, or a successful hosted deployment.</p>
+      </section>
+
+      <section class="chapter" id="alignment">
+        <h2>Compare with the paper's claims</h2>
+        <p class="chapter-intro">The identifiers and paper section references below come from section 1 of the supplied test spec. Since the protected white paper itself was not readable here, use the questions to check the actual wording in your copy.</p>
+        <div class="comparison">
+          <article class="claim">
+            <h3><span>C1</span> Regional capacity and external run state</h3>
+            <p><strong>Spec's paper references:</strong> executive summary, 2.1 and 7. <strong>Code:</strong> the DTS path binds each worker to its region's Foundry project and toolbox; execution history is in DTS and business state is in Cosmos. See <a href="#file-settings">settings</a> and <a href="#memory">state ownership</a>.</p>
+            <p><strong>Compare:</strong> Does the paper clearly distinguish this DTS path from the hosted path, whose native checkpoints are held in a regional host state store? The code does not create or verify either region's resources.</p>
+          </article>
+          <article class="claim">
+            <h3><span>C2</span> DTS carries in-flight work to the promoted region</h3>
+            <p><strong>Spec's paper references:</strong> 3.2&ndash;3.4. <strong>Code:</strong> <a href="#file-runtime"><code>execute()</code></a> uses durable activities, agent calls, timers and sub-orchestrations; the local driver simulates retained or lost operation results.</p>
+            <p><strong>Compare:</strong> Are planned and forced failover claims tied to the actual DR configuration, replication state and measurement method? The repository neither pairs nor promotes schedulers; no live zero-loss or RPO result was measured.</p>
+          </article>
+          <article class="claim">
+            <h3><span>C3</span> Idempotency and fencing protect business effects</h3>
+            <p><strong>Spec's paper references:</strong> 1.2 and 7. <strong>Code:</strong> <a href="#file-state"><code>_claim()</code> and <code>_commit()</code></a> run within a <a href="#file-cosmos">conditional Cosmos item replacement</a>; memo, approval request, outcome and summary use stable keys.</p>
+            <p><strong>Compare:</strong> Does the paper state the same scope and assumptions? The epoch is operator-supplied, the new fence takes effect only after a fenced write, and guarantees depend on the surviving Cosmos state and its consistency. External side effects need their own idempotency mechanism.</p>
+          </article>
+          <article class="claim">
+            <h3><span>C4</span> Toolbox dependencies are regional</h3>
+            <p><strong>Spec's paper references:</strong> 2.6, 5.1 and 7. <strong>Code:</strong> <a href="#file-agents">the agent factory</a> uses the current region's project and toolbox; <a href="tooling/credit-review-tools.yaml">the parity manifest</a> describes intended tools.</p>
+            <p><strong>Compare:</strong> Does the paper distinguish a checked-in manifest from actual deployment and parity verification? The manifest is not a deployable schema; direct Web IQ availability, published toolbox versions and T10 behavior need live verification.</p>
+          </article>
+          <article class="claim">
+            <h3><span>C5</span> The standby needs its own knowledge base</h3>
+            <p><strong>Spec's paper references:</strong> 2.6 and 5.1. <strong>Code:</strong> PolicyAgent requires a successful allowed retrieval call, while regional endpoint configuration selects the local project. The <a href="policy/woodgrove-commercial-credit.md">synthetic policy</a> supplies a compact corpus.</p>
+            <p><strong>Compare:</strong> Is separate indexing and access control in B an explicit prerequisite? The repository does not build, replicate or validate the Search index; its policy corpus is much smaller than the spec's proposed corpus.</p>
+          </article>
+          <article class="claim">
+            <h3><span>C6</span> Hosted recovery is a different boundary</h3>
+            <p><strong>Spec's paper references:</strong> 2.4 and 2.5. <strong>Code:</strong> <a href="#file-hosted-credit">the hosted comparison</a> uses native workflow checkpoints and a shared business outbox, but a fresh B response starts with B's own host state.</p>
+            <p><strong>Compare:</strong> Does the paper separate same-region recovery from cross-region session continuity? The intended comparison is implemented, but actual A restart, B isolation and pinned-SDK behavior have not been demonstrated.</p>
+          </article>
+        </div>
+        <div class="callout"><strong>Three labels to keep separate:</strong> <span class="tag">implemented</span> code exists; <span class="tag">simulated</span> an offline test exercised an approximation; <span class="tag">live evidence needed</span> the real Azure behavior has not been established by these tests.</div>
+      </section>
+
+      <section class="chapter" id="drills">
+        <h2>Drills: what is covered and what is not</h2>
+        <p>The test spec's T0&ndash;T10 matrix is a set of experiments, not a list of results. These rows connect each intended experiment to the closest local check and the remaining real-world observation.</p>
+        <div class="table-wrap" role="region" aria-label="Drill coverage" tabindex="0">
+          <table class="wide-table">
+            <thead><tr><th scope="col">Drill</th><th scope="col">Local evidence</th><th scope="col">Still requires a live drill</th></tr></thead>
+            <tbody>
+              <tr><td>T0 baseline</td><td>Twelve simulated memos, two approvals and a summary; baseline in both simulated regions.</td><td>Real regional model/tool calls, policy citations and results.</td></tr>
+              <tr><td>T1 crash</td><td>Recreate the local driver after an injected interruption.</td><td>A real worker process restart and DTS history inspection.</td></tr>
+              <tr><td>T2 planned move</td><td>Continue a simulated run under B's higher epoch with saved history.</td><td>Planned DTS promotion, Cosmos routing, origin changes and no-loss evidence.</td></tr>
+              <tr><td>T3 forced move</td><td>Delete simulated history entries after a committed memo and confirm the commit is reused.</td><td>Real isolation, forced promotion, replication loss and measured replay.</td></tr>
+              <tr><td>T4 toolbox outage</td><td>Inject an S3 failure and explicitly resume in B.</td><td>A distinct real toolbox fault, operator decision and B tool traces.</td></tr>
+              <tr><td>T5 IQ outage</td><td>The same simulated S3 fault stands in for this dependency outage.</td><td>A real Search/IQ fault and proof that unrelated web steps remain available.</td></tr>
+              <tr><td>T6 approval</td><td>Persist a decision, repeat it, and reject a conflicting decision.</td><td>Approval delivery through the actual failover window and routing layer.</td></tr>
+              <tr><td>T7 zombie</td><td>Reject an old-epoch state mutation after B has claimed ownership.</td><td>A real stale worker attempt after promotion and evidence that no stale write was accepted.</td></tr>
+              <tr><td>T8 failback</td><td>Simulate A/1 &rarr; B/2 &rarr; A/3 and preserve existing memos.</td><td>Actual failback, routing and checkpoint continuity.</td></tr>
+              <tr><td>T9 hosted</td><td>Exercise hosted progress, business writes and approvals with fake agents and SDK stubs.</td><td>Same-region hosted restart, separate B state, real SDK and Foundry execution.</td></tr>
+              <tr><td>T10 Web IQ</td><td>Validate configurable allowed tool names.</td><td>Published direct Web IQ versions, calls in both regions and version evidence.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3>Measure the right things</h3>
+        <ul>
+          <li><strong>RTO:</strong> the spec defines orchestration RTO as the interval from fault injection to the first step <em>completed</em> in B, not the control-plane request or first worker startup.</li>
+          <li><strong>Lost and repeated work:</strong> compare A's completed steps with B's available history, then count executions and any re-spent model tokens. A local journal is not a DTS history.</li>
+          <li><strong>Business correctness:</strong> inspect stable outbox keys, original commit metadata, memo equivalence and stale-owner rejections. Compare the records that existed before the fault, not independent LLM outputs from two fresh runs.</li>
+          <li><strong>Dependency parity:</strong> record the actual regional model and toolbox versions, the responding tool, knowledge-base readiness, roles and network access. A configured name alone is not proof.</li>
+        </ul>
+        <p class="source-line">See <a href="README.md#opt-in-evidence-collection">the evidence commands</a> and <a href="README.md#live-operator-drill">operator drill</a>. Evidence files may still contain sensitive operational metadata even when memo contents are hashed.</p>
+      </section>
+
+      <section class="chapter" id="glossary">
+        <h2>A small working glossary</h2>
+        <dl class="glossary">
+          <dt>Obligor</dt><dd>A borrower being reviewed. Every obligor in this project is synthetic.</dd>
+          <dt>Generator</dt><dd>A Python function that yields an operation and resumes when the driver supplies its result.</dd>
+          <dt>Checkpoint</dt><dd>A recorded execution boundary used to resume work. A checkpoint is not itself a business commit.</dd>
+          <dt>Watermark</dt><dd>An application marker showing that a logical step was recorded in the business document. It does not replace full execution history.</dd>
+          <dt>Outbox key</dt><dd>A stable identifier for a business effect, such as <code>demo:o05:memo</code>. Reusing it returns the first committed result.</dd>
+          <dt>Fencing epoch</dt><dd>An operator-issued monotonically increasing number used to reject an older region's worker after the newer owner claims the run.</dd>
+          <dt>ETag</dt><dd>A document version used by Cosmos to reject a conditional replacement when another writer changed the item first.</dd>
+          <dt>RTO</dt><dd>Recovery time objective or observed recovery interval. This spec measures fault to first completed step in B.</dd>
+          <dt>RPO</dt><dd>Recovery point objective: the acceptable amount of lost progress. Forced failover can lose state that was not replicated.</dd>
+          <dt>Toolbox</dt><dd>A regional Foundry project endpoint exposing configured tools. A toolbox name in settings does not create or prove parity of its contents.</dd>
+        </dl>
+        <p class="endnote">Code reference prepared against commit <code>67f7d82</code>. The failover spec supplied the paper-claim mapping; the protected Word attachment was not directly compared. Recheck the source, SDK versions and service documentation before making deployment or white-paper claims.</p>
+      </section>
+    </main>
+  </div>
+  <footer>
+    <div class="wrap">Synthetic Woodgrove credit review &middot; <a href="guide.html">Return to the field guide</a> &middot; <a href="#top">Back to top</a></div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "subscriptionId": "00000000-0000-0000-0000-000000000000",
+  "resourceGroup": "rg-creditreview-drill",
+  "prefix": "wgdr123",
+  "operatorCidr": "203.0.113.10/32",
+  "chatModel": "credit-chat",
+  "cosmosWitnessRegion": "westus3",
+  "toolVersionEvidence": "Record both published toolbox versions and matching model versions before deployment.",
+  "a": {
+    "location": "eastus2",
+    "projectResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-foundry-a/providers/Microsoft.CognitiveServices/accounts/REPLACE/projects/REPLACE",
+    "projectEndpoint": "https://REPLACE.services.ai.azure.com/api/projects/REPLACE",
+    "toolboxEndpoint": "https://REPLACE.services.ai.azure.com/api/projects/REPLACE/toolboxes/credit-review/mcp"
+  },
+  "b": {
+    "location": "centralus",
+    "projectResourceId": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-foundry-b/providers/Microsoft.CognitiveServices/accounts/REPLACE/projects/REPLACE",
+    "projectEndpoint": "https://REPLACE.services.ai.azure.com/api/projects/REPLACE",
+    "toolboxEndpoint": "https://REPLACE.services.ai.azure.com/api/projects/REPLACE/toolboxes/credit-review/mcp"
+  }
+}

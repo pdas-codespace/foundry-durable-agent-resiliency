@@ -1,0 +1,22 @@
+# Desired regional wiring; render the values and translate against the
+# installed Foundry extension's schema before publishing a version.
+# This is a parity manifest, not a deployment command or ARM template.
+name: credit-review-tools
+project: credit-review
+tools:
+  credit_policy_kb:
+    type: mcp
+    project_connection: kb-credit-policy
+    server_url: ${KB_MCP_ENDPOINT}
+    allowed_tools:
+      - knowledge_base_retrieve
+  web_intel:
+    type: a2a
+    project_connection: web-intel
+    endpoint: ${WEB_INTEL_A2A_ENDPOINT}
+    data_boundary: public-sector-only
+  web_search_bing:
+    type: web_search
+    availability: optional-comparison-path
+    data_boundary: public-sector-only
+rai_policy_id: ${REGIONAL_RAI_POLICY_ID}
